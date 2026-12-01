@@ -1,0 +1,9 @@
+.git
+.idea
+.vscode
+stats
+maps/generated_maps
+cmd/blackfriday/*.wasm
+cmd/blackfriday/wasm_exec.js
+cmd/blackfriday/test.*
+*.md
