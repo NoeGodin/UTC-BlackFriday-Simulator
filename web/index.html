@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Black Friday Simulator</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #111; color: #ddd; font-family: sans-serif; }
+    #status { position: fixed; inset: 0; display: grid; place-items: center; }
+  </style>
+</head>
+<body>
+  <div id="status">Chargement…</div>
+  <script src="memfs.js"></script>
+  <script src="wasm_exec.js"></script>
+  <script>
+    (async () => {
+      const status = document.getElementById("status");
+      try {
+        // Précharge assets/ et maps/ dans le FS mémoire
+        const list = await (await fetch("manifest.json")).json();
+        await Promise.all(list.map(async (path) => {
+          const res = await fetch(path);
+          if (!res.ok) throw new Error(`${path}: HTTP ${res.status}`);
+          fs.__put(path, new Uint8Array(await res.arrayBuffer()));
+        }));
+
+        const go = new Go();
+        const { instance } = await WebAssembly.instantiateStreaming(fetch("blackfriday.wasm"), go.importObject);
+        status.remove();
+        await go.run(instance);
+      } catch (e) {
+        status.textContent = "Erreur : " + e.message;
+        console.error(e);
+      }
+    })();
+  </script>
+</body>
+</html>
